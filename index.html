@@ -1,648 +1,718 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1a1c26">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Appunti Bibbia">
-<title>Appunti sulla Bibbia</title>
-<link rel="manifest" href="manifest.json">
-<style>
-*{box-sizing:border-box}
-body{margin:0;display:flex;height:100vh;background:#12131a;color:#e6e6ef;font-family:Georgia,serif}
-#side{width:330px;background:#1a1c26;display:flex;flex-direction:column;border-right:1px solid #2a2d3d}
-.side-top{padding:16px 16px 10px;border-bottom:1px solid #2a2d3d}
-.brand-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-#side h1{font-size:20px;color:#d4af6a;margin:0}
-.streak-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#242738;border:1px solid #d4af6a;color:#f5deb3;font-family:sans-serif;font-size:12px;font-weight:700;white-space:nowrap}
-.streak-sub{font-size:11px;font-family:sans-serif;color:#9aa0c0;margin-bottom:8px}
-#progress-text{font-size:12px;color:#9aa0c0;margin-bottom:8px}
-#progress-bar{height:5px;background:#242738;border-radius:999px;overflow:hidden;margin-bottom:12px}
-#progress-fill{height:100%;width:0;background:#d4af6a;transition:width .25s}
-#search{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #2a2d3d;background:#12131a;color:#e6e6ef;font-family:sans-serif;font-size:13px;margin-bottom:8px}
-.filter-row{display:flex;gap:6px;flex-wrap:wrap}
-.chip-btn{padding:5px 9px;border-radius:999px;border:1px solid #2a2d3d;background:#12131a;color:#c7cde6;font-size:11px;font-family:sans-serif;cursor:pointer}
-.chip-btn.active{background:#d4af6a;color:#12131a;border-color:#d4af6a;font-weight:700}
-#list{flex:1;overflow-y:auto;padding:12px 16px 16px}
-.book{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}
-.book:hover{background:#242738}
-.book.open{color:#d4af6a}
-.book-count{font-size:11px;font-family:sans-serif;color:#9aa0c0;background:#12131a;padding:2px 7px;border-radius:999px;border:1px solid #2a2d3d}
-.book-count.done{color:#d4af6a;border-color:#d4af6a}
-.chaps{display:none;flex-wrap:wrap;gap:6px;padding:6px 4px 10px}
-.book.open+.chaps{display:flex}
-.chap{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#242738;cursor:pointer;font-size:13px;font-family:sans-serif}
-.chap:hover{background:#34385a}
-.chap.sel{background:#d4af6a;color:#12131a;font-weight:700}
-.chap.has{border:1px solid #d4af6a}
-.snippet{font-size:12px;font-family:sans-serif;color:#9aa0c0;padding:4px 10px 8px;border-left:2px solid #d4af6a;margin:2px 0 8px;cursor:pointer;background:#151722;border-radius:0 6px 6px 0}
-.snippet:hover{background:#202333}
-.side-actions{padding:10px 16px;border-top:1px solid #2a2d3d;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{padding:8px 10px;border-radius:8px;border:1px solid #2a2d3d;background:#242738;color:#e6e6ef;font-family:sans-serif;font-size:12px;cursor:pointer}
-.btn:hover{background:#34385a}
-#main{flex:1;padding:28px 44px;overflow-y:auto;max-width:980px}
-#warn{display:none;background:#3a2816;border:1px solid #d4af6a;color:#f5deb3;padding:10px 14px;border-radius:10px;font-family:sans-serif;font-size:13px;margin-bottom:18px}
-.top-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-#title{font-size:30px;color:#d4af6a;margin:0}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap}
-.meta-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;margin-bottom:10px}
-label{display:block;margin:16px 0 7px;color:#9aa0c0;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-family:sans-serif}
-input[type="text"],textarea{width:100%;background:#1a1c26;color:#e6e6ef;border:1px solid #2a2d3d;border-radius:12px;padding:12px 14px;font:15px/1.55 Georgia,serif}
-input[type="text"]:focus,textarea:focus{outline:none;border-color:#d4af6a}
-textarea{resize:vertical}
-#a{height:240px}
-#m{height:125px}
-.tags-box{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.tag{padding:5px 10px;border-radius:999px;border:1px solid #2a2d3d;background:#1a1c26;color:#c7cde6;font-size:12px;font-family:sans-serif;cursor:pointer}
-.tag.on{background:#d4af6a;color:#12131a;border-color:#d4af6a;font-weight:700}
-#custom-tag{width:170px;padding:6px 10px;border-radius:999px;font-size:12px;font-family:sans-serif}
-.status-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-family:sans-serif;font-size:13px;min-height:20px}
-#saved{color:#6fbf8f}
-#last-save{color:#8e95b5}
-#toast{position:fixed;right:20px;bottom:20px;background:#242738;color:#e6e6ef;border:1px solid #d4af6a;padding:10px 14px;border-radius:10px;font-family:sans-serif;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
-@media (max-width:780px){
-  body{flex-direction:column;height:auto;min-height:100vh}
-  #side{width:100%;max-height:48vh;border-right:none;border-bottom:1px solid #2a2d3d}
-  #main{padding:20px 18px}
-  .meta-grid{grid-template-columns:1fr}
-}
-@media print{
-  #side,.toolbar,.tags-box,#custom-tag,.status-row,#warn,#toast,label[for="custom-tag"]{display:none!important}
-  body{background:#fff;color:#111;height:auto;display:block}
-  #main{padding:0;max-width:none}
-  #title{color:#111}
-  input,textarea{border:1px solid #999;background:#fff;color:#111}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible Study Notes</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-2: #18233f;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { background: #223158; }
+    button:active { transform: translateY(1px); }
+
+    .lang-toggle {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .lang-toggle button {
+      border: none;
+      border-radius: 0;
+      padding: 6px 10px;
+      font-weight: 600;
+      background: var(--panel-2);
+    }
+
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .streak-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .streak-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .week-grid {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .week-day {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .week-day.studied {
+      background: var(--accent);
+      border-color: #fbbf24;
+      color: #111827;
+    }
+
+    .week-day.today {
+      outline: 2px solid rgba(245, 158, 11, 0.7);
+      outline-offset: 1px;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .book-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .book-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    main {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .chapter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-btn.active {
+      background: var(--accent);
+      color: #111827;
+      border-color: #fbbf24;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .summary-area {
+      min-height: 80px;
+    }
+
+    .footer-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { max-height: 290px; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    @media print {
+      header, aside, .chapter-bar button, .tags, .backup-row { display: none !important; }
+      body { background: #fff; color: #000; }
+      input, textarea { border: 1px solid #ccc; color: #000; background: #fff; }
+    }
+  </style>
 </head>
 <body>
-<div id="side">
-  <div class="side-top">
-    <div class="brand-row">
-      <h1>Appunti Bibbia</h1>
-      <div class="streak-pill" id="streak-pill" title="Giorni consecutivi con salvataggi di appunti">🔥 0g</div>
+  <header>
+    <div class="brand">
+      <span>📖</span>
+      <span data-i18n="appTitle">Appunti Bibbia</span>
     </div>
-    <div class="streak-sub" id="streak-sub">Record: 0g · Nessun salvataggio oggi</div>
-    <div id="progress-text">0 capitoli annotati</div>
-    <div id="progress-bar"><div id="progress-fill"></div></div>
-    <input id="search" placeholder="Cerca libro, versetto o testo...">
-    <div class="filter-row">
-      <button class="chip-btn active" id="f-all" type="button">Tutti</button>
-      <button class="chip-btn" id="f-has" type="button">Solo con appunti</button>
-      <button class="chip-btn" id="f-tag" type="button">Filtra tag attivo</button>
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btnLangIt" onclick="setLanguage('it')">IT</button>
+        <button type="button" id="btnLangEn" onclick="setLanguage('en')">EN</button>
+      </div>
+      <button type="button" onclick="copyMarkdown()" data-i18n="copyMd">Copia Markdown</button>
+      <button type="button" onclick="downloadMarkdown()" data-i18n="downloadMd">Scarica .md</button>
+      <button type="button" onclick="window.print()" data-i18n="print">Stampa</button>
     </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="streak-box">
+        <div class="streak-top">
+          <span id="streakLabel">🔥 0</span>
+          <span id="bestStreakLabel">🏆 0</span>
+        </div>
+        <div id="weekGrid" class="week-grid"></div>
+        <div id="globalProgress" class="progress-text">0 / 1189 (0%)</div>
+      </div>
+
+      <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Cerca libro, versetto o testo..." />
+
+      <div class="backup-row" style="display:flex;gap:6px;">
+        <button type="button" style="flex:1;" onclick="exportJson()" data-i18n="exportJson">Esporta JSON</button>
+        <button type="button" style="flex:1;" onclick="document.getElementById('importFile').click()" data-i18n="importJson">Importa JSON</button>
+        <input id="importFile" type="file" accept="application/json" hidden onchange="importJson(event)" />
+      </div>
+
+      <div id="bookList" class="book-list"></div>
+    </aside>
+
+    <main>
+      <div class="chapter-bar">
+        <h1 id="chapterHeading" style="margin:0;font-size:1.35rem;">Genesi 1</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="chapterSelect" aria-label="Chapter"></select>
+          <button type="button" onclick="saveCurrentNote()" data-i18n="save">Salva</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="keyVerse" data-i18n="keyVerse">Versetto chiave</label>
+        <input id="keyVerse" type="text" data-i18n-placeholder="keyVersePlaceholder" placeholder="Es. Gen 1,1 o Gv 3,16" />
+      </div>
+
+      <div>
+        <label data-i18n="quickTags">Tag rapidi</label>
+        <div id="tagsContainer" class="tags"></div>
+      </div>
+
+      <div>
+        <label for="notesArea" data-i18n="myNotes">I miei appunti</label>
+        <textarea id="notesArea" data-i18n-placeholder="notesPlaceholder" placeholder="Scrivi osservazioni, contesto storico, collegamenti..."></textarea>
+      </div>
+
+      <div>
+        <label for="summaryArea" data-i18n="summary">Morale / Riassunto</label>
+        <textarea id="summaryArea" class="summary-area" data-i18n-placeholder="summaryPlaceholder" placeholder="Sintesi in 2-3 righe del messaggio del capitolo..."></textarea>
+      </div>
+
+      <div class="footer-note" id="statusNote"></div>
+    </main>
   </div>
-  <div id="list"></div>
-  <div class="side-actions">
-    <button class="btn" id="btn-export" type="button">Esporta JSON</button>
-    <button class="btn" id="btn-import" type="button">Importa JSON</button>
-    <input id="file-import" type="file" accept=".json,application/json" hidden>
-  </div>
-</div>
 
-<div id="main">
-  <div id="warn">Attenzione: lo storage locale del browser non è persistente o è limitato (es. navigazione in incognito). Esporta spesso un backup JSON.</div>
-  <div class="top-bar">
-    <h2 id="title">Scegli un capitolo</h2>
-    <div class="toolbar">
-      <button class="btn" id="btn-install" type="button" hidden>Installa app</button>
-      <button class="btn" id="btn-copy-md" type="button">Copia Markdown</button>
-      <button class="btn" id="btn-dl-md" type="button">Scarica .md</button>
-      <button class="btn" id="btn-print" type="button">Stampa</button>
-    </div>
-  </div>
+  <script>
+    const BOOKS = [
+      ["Genesis", "Genesi", 50], ["Exodus", "Esodo", 40], ["Leviticus", "Levitico", 27],
+      ["Numbers", "Numeri", 36], ["Deuteronomy", "Deuteronomio", 34], ["Joshua", "Giosuè", 24],
+      ["Judges", "Giudici", 21], ["Ruth", "Rut", 4], ["1 Samuel", "1 Samuele", 31],
+      ["2 Samuel", "2 Samuele", 24], ["1 Kings", "1 Re", 22], ["2 Kings", "2 Re", 25],
+      ["1 Chronicles", "1 Cronache", 29], ["2 Chronicles", "2 Cronache", 36], ["Ezra", "Esdra", 10],
+      ["Nehemiah", "Neemia", 13], ["Esther", "Ester", 10], ["Job", "Giobbe", 42],
+      ["Psalms", "Salmi", 150], ["Proverbs", "Proverbi", 31], ["Ecclesiastes", "Ecclesiaste", 12],
+      ["Song of Solomon", "Cantico dei Cantici", 8], ["Isaiah", "Isaia", 66], ["Jeremiah", "Geremia", 52],
+      ["Lamentations", "Lamentazioni", 5], ["Ezekiel", "Ezechiele", 48], ["Daniel", "Daniele", 12],
+      ["Hosea", "Osea", 14], ["Joel", "Gioele", 3], ["Amos", "Amos", 9],
+      ["Obadiah", "Abdia", 1], ["Jonah", "Giona", 4], ["Micah", "Michea", 7],
+      ["Nahum", "Naum", 3], ["Habakkuk", "Abacuc", 3], ["Zephaniah", "Sofonia", 3],
+      ["Haggai", "Aggeo", 2], ["Zechariah", "Zaccaria", 14], ["Malachi", "Malachia", 4],
+      ["Matthew", "Matteo", 28], ["Mark", "Marco", 16], ["Luke", "Luca", 24],
+      ["John", "Giovanni", 21], ["Acts", "Atti", 28], ["Romans", "Romani", 16],
+      ["1 Corinthians", "1 Corinzi", 16], ["2 Corinthians", "2 Corinzi", 13], ["Galatians", "Galati", 6],
+      ["Ephesians", "Efesini", 6], ["Philippians", "Filippesi", 4], ["Colossians", "Colossesi", 4],
+      ["1 Thessalonians", "1 Tessalonicesi", 5], ["2 Thessalonians", "2 Tessalonicesi", 3],
+      ["1 Timothy", "1 Timoteo", 6], ["2 Timothy", "2 Timoteo", 4], ["Titus", "Tito", 3],
+      ["Philemon", "Filemone", 1], ["Hebrews", "Ebrei", 13], ["James", "Giacomo", 5],
+      ["1 Peter", "1 Pietro", 5], ["2 Peter", "2 Pietro", 3], ["1 John", "1 Giovanni", 5],
+      ["2 John", "2 Giovanni", 1], ["3 John", "3 Giovanni", 1], ["Jude", "Giuda", 1],
+      ["Revelation", "Apocalisse", 22]
+    ];
 
-  <div class="meta-grid">
-    <div>
-      <label for="v">Versetto chiave</label>
-      <input id="v" type="text" placeholder="Es. Gen 1,26-27 o Gv 3,16">
-    </div>
-    <div>
-      <label for="custom-tag">Tag rapidi</label>
-      <div class="tags-box" id="tags"></div>
-    </div>
-  </div>
+    const TAGS = [
+      { id: "prophecy", it: "Profezia", en: "Prophecy" },
+      { id: "person", it: "Persona", en: "Person" },
+      { id: "question", it: "Domanda", en: "Question" },
+      { id: "doctrine", it: "Dottrina", en: "Doctrine" },
+      { id: "promise", it: "Promessa", en: "Promise" }
+    ];
 
-  <label for="a">I miei appunti</label>
-  <textarea id="a" placeholder="Scrivi osservazioni, contesto storico, collegamenti..."></textarea>
-
-  <label for="m">Morale / riassunto</label>
-  <textarea id="m" placeholder="Sintesi in 2-3 righe del messaggio del capitolo..."></textarea>
-
-  <div class="status-row">
-    <span id="saved"></span>
-    <span id="last-save"></span>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<script>
-const B=[["Genesi",50],["Esodo",40],["Levitico",27],["Numeri",36],["Deuteronomio",34],["Giosuè",24],["Giudici",21],["Rut",4],["1 Samuele",31],["2 Samuele",24],["1 Re",22],["2 Re",25],["1 Cronache",29],["2 Cronache",36],["Esdra",10],["Neemia",13],["Ester",10],["Giobbe",42],["Salmi",150],["Proverbi",31],["Ecclesiaste",12],["Cantico dei Cantici",8],["Isaia",66],["Geremia",52],["Lamentazioni",5],["Ezechiele",48],["Daniele",12],["Osea",14],["Gioele",3],["Amos",9],["Abdia",1],["Giona",4],["Michea",7],["Naum",3],["Abacuc",3],["Sofonia",3],["Aggeo",2],["Zaccaria",14],["Malachia",4],["Matteo",28],["Marco",16],["Luca",24],["Giovanni",21],["Atti",28],["Romani",16],["1 Corinzi",16],["2 Corinzi",13],["Galati",6],["Efesini",6],["Filippesi",4],["Colossesi",4],["1 Tessalonicesi",5],["2 Tessalonicesi",3],["1 Timoteo",6],["2 Timoteo",4],["Tito",3],["Filemone",1],["Ebrei",13],["Giacomo",5],["1 Pietro",5],["2 Pietro",3],["1 Giovanni",5],["2 Giovanni",1],["3 Giovanni",1],["Giuda",1],["Apocalisse",22]];
-const DEFAULT_TAGS=["Profezia","Persona","Domanda","Dottrina","Promessa"];
-const TOTAL_CHAPS=B.reduce((s,[,c])=>s+c,0);
-const STORAGE_KEY="bibbia_v2";
-const LEGACY_KEY="bibbia";
-
-function localDateKey(d=new Date()){
-  const y=d.getFullYear();
-  const m=String(d.getMonth()+1).padStart(2,"0");
-  const day=String(d.getDate()).padStart(2,"0");
-  return `${y}-${m}-${day}`;
-}
-
-function isValidDateKey(k){
-  return typeof k==="string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
-}
-
-function diffDays(prevKey,currKey){
-  if(!isValidDateKey(prevKey)||!isValidDateKey(currKey))return null;
-  const[y1,m1,d1]=prevKey.split("-").map(Number);
-  const[y2,m2,d2]=currKey.split("-").map(Number);
-  const t1=Date.UTC(y1,m1-1,d1);
-  const t2=Date.UTC(y2,m2-1,d2);
-  return Math.round((t2-t1)/86400000);
-}
-
-function normalizeStreak(s){
-  const current=Number.isFinite(Number(s?.current))?Math.max(0,Math.floor(Number(s.current))):0;
-  const best=Number.isFinite(Number(s?.best))?Math.max(current,Math.floor(Number(s.best))):current;
-  const lastDate=isValidDateKey(s?.lastDate)?s.lastDate:null;
-  return{current,best,lastDate};
-}
-
-function effectiveStreak(s,today=localDateKey()){
-  const norm=normalizeStreak(s);
-  if(!norm.lastDate||norm.current===0)return{current:0,best:norm.best,lastDate:norm.lastDate,activeToday:false};
-  const delta=diffDays(norm.lastDate,today);
-  if(delta===0)return{current:norm.current,best:norm.best,lastDate:norm.lastDate,activeToday:true};
-  if(delta===1)return{current:norm.current,best:norm.best,lastDate:norm.lastDate,activeToday:false};
-  return{current:0,best:norm.best,lastDate:norm.lastDate,activeToday:false};
-}
-
-let state=loadInitial();
-let cur=null;
-let onlyNotes=false;
-let filterByActiveTag=false;
-let activeTagFilter=null;
-let saveTimer=null;
-let deferredInstallPrompt=null;
-const openBooks=new Set();
-
-const listEl=document.getElementById("list");
-const searchEl=document.getElementById("search");
-const V=document.getElementById("v");
-const A=document.getElementById("a");
-const M=document.getElementById("m");
-const tagsEl=document.getElementById("tags");
-const savedEl=document.getElementById("saved");
-const lastSaveEl=document.getElementById("last-save");
-const installBtn=document.getElementById("btn-install");
-
-function toast(msg){
-  const t=document.getElementById("toast");
-  t.textContent=msg;
-  t.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t=setTimeout(()=>t.classList.remove("show"),1800);
-}
-
-function checkStorage(){
-  try{
-    const k="__test__";
-    localStorage.setItem(k,"1");
-    localStorage.removeItem(k);
-    if(navigator.storage && navigator.storage.estimate){
-      navigator.storage.estimate().then(est=>{
-        if(est && est.quota && est.quota < 120*1024*1024){
-          document.getElementById("warn").style.display="block";
-        }
-      }).catch(()=>{});
-    }
-  }catch{
-    document.getElementById("warn").style.display="block";
-  }
-}
-
-function normalizeEntry(x){
-  if(!x)return{a:"",m:"",v:"",tags:[],updatedAt:null};
-  return{
-    a:x.a||"",
-    m:x.m||"",
-    v:x.v||"",
-    tags:Array.isArray(x.tags)?[...new Set(x.tags)]:[],
-    updatedAt:x.updatedAt||null
-  };
-}
-
-function hasContent(x){
-  if(!x)return false;
-  return Boolean((x.a&&x.a.trim())||(x.m&&x.m.trim())||(x.v&&x.v.trim())||(x.tags&&x.tags.length));
-}
-
-function loadInitial(){
-  let base={entries:{},customTags:[],streak:{current:0,best:0,lastDate:null}};
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      const parsed=JSON.parse(raw);
-      if(parsed&&parsed.entries){
-        for(const[k,val]of Object.entries(parsed.entries)){
-          base.entries[k]=normalizeEntry(val);
-        }
-        base.customTags=Array.isArray(parsed.customTags)?parsed.customTags:[];
-        base.streak=normalizeStreak(parsed.streak);
-        return base;
+    const I18N = {
+      it: {
+        appTitle: "Appunti Bibbia",
+        copyMd: "Copia Markdown",
+        downloadMd: "Scarica .md",
+        print: "Stampa",
+        save: "Salva",
+        keyVerse: "Versetto chiave",
+        keyVersePlaceholder: "Es. Gen 1,1 o Gv 3,16",
+        quickTags: "Tag rapidi",
+        myNotes: "I miei appunti",
+        notesPlaceholder: "Scrivi osservazioni, contesto storico, collegamenti...",
+        summary: "Morale / Riassunto",
+        summaryPlaceholder: "Sintesi in 2-3 righe del messaggio del capitolo...",
+        searchPlaceholder: "Cerca libro, versetto o testo...",
+        exportJson: "Esporta JSON",
+        importJson: "Importa JSON",
+        chapter: "Capitolo",
+        saved: "Salvato in locale.",
+        copied: "Markdown copiato negli appunti.",
+        imported: "Backup JSON importato.",
+        weekLabels: ["D", "L", "M", "M", "G", "V", "S"],
+        studied: "Studiato",
+        notStudied: "Nessuno studio",
+        disclaimer: "Dati salvati solo nel browser locale. Nessuna responsabilità per l'uso o per i contenuti inseriti."
+      },
+      en: {
+        appTitle: "Bible Study Notes",
+        copyMd: "Copy Markdown",
+        downloadMd: "Download .md",
+        print: "Print",
+        save: "Save",
+        keyVerse: "Key verse",
+        keyVersePlaceholder: "e.g. Gen 1:1 or John 3:16",
+        quickTags: "Quick tags",
+        myNotes: "My notes",
+        notesPlaceholder: "Write observations, historical context, cross-references...",
+        summary: "Takeaway / Summary",
+        summaryPlaceholder: "2-3 line summary of the chapter message...",
+        searchPlaceholder: "Search book, verse, or text...",
+        exportJson: "Export JSON",
+        importJson: "Import JSON",
+        chapter: "Chapter",
+        saved: "Saved locally.",
+        copied: "Markdown copied to clipboard.",
+        imported: "JSON backup imported.",
+        weekLabels: ["S", "M", "T", "W", "T", "F", "S"],
+        studied: "Studied",
+        notStudied: "No study",
+        disclaimer: "Data stays strictly in your local browser. No liability for usage or user-entered content."
       }
-    }
-    const legacy=localStorage.getItem(LEGACY_KEY);
-    if(legacy){
-      const old=JSON.parse(legacy);
-      for(const[k,val]of Object.entries(old)){
-        base.entries[k]=normalizeEntry(val);
-      }
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(base));
-    }
-  }catch{}
-  return base;
-}
-
-function persist(){
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-  }catch{
-    document.getElementById("warn").style.display="block";
-  }
-}
-
-function renderStreak(){
-  const eff=effectiveStreak(state.streak);
-  const pill=document.getElementById("streak-pill");
-  const sub=document.getElementById("streak-sub");
-  pill.textContent=`🔥 ${eff.current}g`;
-  const todayLabel=eff.activeToday?"Attiva oggi":"Nessun salvataggio oggi";
-  sub.textContent=`Record: ${eff.best}g · ${todayLabel}`;
-}
-
-function recordStreakActivity(){
-  const today=localDateKey();
-  const prev=normalizeStreak(state.streak);
-  if(prev.lastDate===today){
-    state.streak=normalizeStreak({current:Math.max(1,prev.current),best:prev.best,lastDate:today});
-    renderStreak();
-    return;
-  }
-  const delta=prev.lastDate?diffDays(prev.lastDate,today):null;
-  const nextCurrent=delta===1?prev.current+1:1;
-  const nextBest=Math.max(prev.best,nextCurrent);
-  state.streak={current:nextCurrent,best:nextBest,lastDate:today};
-  renderStreak();
-}
-
-function updateProgress(){
-  const keys=Object.keys(state.entries).filter(k=>hasContent(state.entries[k]));
-  const pct=Math.round((keys.length/TOTAL_CHAPS)*1000)/10;
-  document.getElementById("progress-text").textContent=`${keys.length} / ${TOTAL_CHAPS} capitoli annotati (${pct}%)`;
-  document.getElementById("progress-fill").style.width=Math.min(100,(keys.length/TOTAL_CHAPS)*100)+"%";
-}
-
-function allTags(){
-  return [...new Set([...DEFAULT_TAGS,...(state.customTags||[])])];
-}
-
-function renderTags(){
-  const entry=cur?normalizeEntry(state.entries[cur]):{tags:[]};
-  tagsEl.innerHTML="";
-  allTags().forEach(tag=>{
-    const btn=document.createElement("button");
-    btn.type="button";
-    btn.className="tag"+(entry.tags.includes(tag)?" on":"");
-    btn.textContent=tag;
-    btn.onclick=()=>{
-      if(!cur)return toast("Seleziona prima un capitolo");
-      const e=normalizeEntry(state.entries[cur]);
-      if(e.tags.includes(tag)) e.tags=e.tags.filter(t=>t!==tag);
-      else e.tags.push(tag);
-      activeTagFilter=tag;
-      save(e);
-      renderTags();
-      build();
     };
-    tagsEl.appendChild(btn);
-  });
-  const inp=document.createElement("input");
-  inp.id="custom-tag";
-  inp.type="text";
-  inp.placeholder="+ Nuovo tag (Invio)";
-  inp.onkeydown=e=>{
-    if(e.key==="Enter"){
-      e.preventDefault();
-      const val=inp.value.trim();
-      if(!val)return;
-      if(!state.customTags.includes(val))state.customTags.push(val);
-      if(cur){
-        const entryCur=normalizeEntry(state.entries[cur]);
-        if(!entryCur.tags.includes(val))entryCur.tags.push(val);
-        activeTagFilter=val;
-        save(entryCur);
-      }else{
-        persist();
-      }
-      inp.value="";
-      renderTags();
-      build();
+
+    const STORAGE_KEY = "bible_study_notes_v1";
+    const STREAK_KEY = "bible_study_streak_v1";
+    const DAYS_KEY = "bible_study_days";
+    const LANG_KEY = "bible_app_lang";
+
+    let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "it";
+    let currentBookIndex = 0;
+    let currentChapter = 1;
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
-  };
-  tagsEl.appendChild(inp);
-}
 
-function build(){
-  updateProgress();
-  renderStreak();
-  const q=searchEl.value.trim().toLowerCase();
-  listEl.innerHTML="";
+    function loadNotes() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
 
-  if(q){
-    const matches=Object.entries(state.entries).filter(([k,e])=>{
-      if(!hasContent(e))return false;
-      if(onlyNotes && !(e.a||e.m))return false;
-      if(filterByActiveTag && activeTagFilter && !(e.tags||[]).includes(activeTagFilter))return false;
-      const hay=`${k} ${e.v||""} ${e.a||""} ${e.m||""} ${(e.tags||[]).join(" ")}`.toLowerCase();
-      return hay.includes(q);
-    });
-    if(matches.length){
-      const hdr=document.createElement("div");
-      hdr.style.cssText="font-size:11px;font-family:sans-serif;color:#d4af6a;margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px";
-      hdr.textContent=`Risultati negli appunti (${matches.length})`;
-      listEl.appendChild(hdr);
-      matches.slice(0,30).forEach(([k,e])=>{
-        const div=document.createElement("div");
-        div.className="snippet";
-        const text=(e.m||e.a||e.v||"").replace(/\s+/g," ").slice(0,110);
-        div.innerHTML=`<strong>${k}</strong>${e.v?` <em>(${e.v})</em>`:""}<br>${text}`;
-        div.onclick=()=>{
-          const parts=k.split(" ");
-          const chap=Number(parts.pop());
-          const book=parts.join(" ");
-          openBooks.add(book);
-          pick(book,chap);
+    function saveNotes(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadStreak() {
+      try { return JSON.parse(localStorage.getItem(STREAK_KEY) || '{"current":0,"best":0,"lastDate":null}'); }
+      catch { return { current: 0, best: 0, lastDate: null }; }
+    }
+
+    function loadStudyDays() {
+      try { return JSON.parse(localStorage.getItem(DAYS_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveStudyDays(days) {
+      localStorage.setItem(DAYS_KEY, JSON.stringify([...new Set(days)].sort()));
+    }
+
+    function updateStreakAndDays() {
+      const todayKey = getLocalDateKey();
+      const days = loadStudyDays();
+      if (!days.includes(todayKey)) {
+        days.push(todayKey);
+        saveStudyDays(days);
+      }
+
+      const streak = loadStreak();
+      if (streak.lastDate !== todayKey) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayKey = getLocalDateKey(yesterday);
+        streak.current = streak.lastDate === yesterdayKey ? (streak.current || 0) + 1 : 1;
+        streak.lastDate = todayKey;
+        streak.best = Math.max(streak.best || 0, streak.current);
+        localStorage.setItem(STREAK_KEY, JSON.stringify(streak));
+      }
+    }
+
+    function noteKey(bookIdx, ch) {
+      return `${BOOKS[bookIdx][0]}:${ch}`;
+    }
+
+    function getBookName(bookIdx) {
+      return lang === "en" ? BOOKS[bookIdx][0] : BOOKS[bookIdx][1];
+    }
+
+    function setLanguage(nextLang) {
+      lang = nextLang === "en" ? "en" : "it";
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      document.getElementById("btnLangIt").classList.toggle("active", lang === "it");
+      document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (t[k]) el.textContent = t[k];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (t[k]) el.placeholder = t[k];
+      });
+      document.getElementById("statusNote").textContent = t.disclaimer;
+
+      renderAll();
+    }
+
+    function renderWeekGrid() {
+      const grid = document.getElementById("weekGrid");
+      const studiedSet = new Set(loadStudyDays());
+      const t = I18N[lang];
+      const today = new Date();
+      grid.innerHTML = "";
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = getLocalDateKey(d);
+        const el = document.createElement("div");
+        el.className = "week-day";
+        if (studiedSet.has(key)) el.classList.add("studied");
+        if (i === 0) el.classList.add("today");
+        el.textContent = t.weekLabels[d.getDay()];
+        el.title = `${key} — ${studiedSet.has(key) ? t.studied : t.notStudied}`;
+        grid.appendChild(el);
+      }
+    }
+
+    function renderStats() {
+      const notes = loadNotes();
+      const streak = loadStreak();
+      const totalChapters = BOOKS.reduce((sum, b) => sum + b[2], 0);
+      const completed = Object.values(notes).filter(
+        (n) => n && (n.verse || n.notes || n.summary || (n.tags && n.tags.length))
+      ).length;
+      const pct = ((completed / totalChapters) * 100).toFixed(1);
+
+      document.getElementById("streakLabel").textContent = `🔥 ${streak.current || 0}`;
+      document.getElementById("bestStreakLabel").textContent = `🏆 ${streak.best || 0}`;
+      document.getElementById("globalProgress").textContent = `${completed} / ${totalChapters} (${pct}%)`;
+      renderWeekGrid();
+    }
+
+    function renderBooks() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const notes = loadNotes();
+      const list = document.getElementById("bookList");
+      list.innerHTML = "";
+
+      BOOKS.forEach((book, idx) => {
+        const label = lang === "en" ? book[0] : book[1];
+        const chaptersCount = book[2];
+        let done = 0;
+        let matchesNote = false;
+
+        for (let c = 1; c <= chaptersCount; c++) {
+          const entry = notes[`${book[0]}:${c}`];
+          if (entry && (entry.verse || entry.notes || entry.summary || (entry.tags && entry.tags.length))) {
+            done++;
+            if (q && `${entry.verse || ""} ${entry.notes || ""} ${entry.summary || ""}`.toLowerCase().includes(q)) {
+              matchesNote = true;
+            }
+          }
+        }
+
+        if (q && !book[0].toLowerCase().includes(q) && !book[1].toLowerCase().includes(q) && !matchesNote) {
+          return;
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `book-item ${idx === currentBookIndex ? "active" : ""}`;
+        btn.innerHTML = `<span>${label}</span><span>${done}/${chaptersCount}</span>`;
+        btn.onclick = () => {
+          currentBookIndex = idx;
+          currentChapter = 1;
+          renderAll();
         };
-        listEl.appendChild(div);
+        list.appendChild(btn);
       });
     }
-  }
 
-  B.forEach(([n,c])=>{
-    const bookMatch=!q || n.toLowerCase().includes(q);
-    let annotatedCount=0;
-    const chapNums=[];
-    for(let i=1;i<=c;i++){
-      const k=n+" "+i;
-      const e=state.entries[k];
-      const has=hasContent(e);
-      if(has)annotatedCount++;
-      const tagOk=!filterByActiveTag || !activeTagFilter || (e&&Array.isArray(e.tags)&&e.tags.includes(activeTagFilter));
-      const noteOk=!onlyNotes || has;
-      if(noteOk && tagOk)chapNums.push(i);
+    function renderChapterEditor() {
+      const book = BOOKS[currentBookIndex];
+      const chSelect = document.getElementById("chapterSelect");
+      chSelect.innerHTML = "";
+      for (let c = 1; c <= book[2]; c++) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = `${I18N[lang].chapter} ${c}`;
+        if (c === currentChapter) opt.selected = true;
+        chSelect.appendChild(opt);
+      }
+
+      document.getElementById("chapterHeading").textContent = `${getBookName(currentBookIndex)} ${currentChapter}`;
+      const entry = loadNotes()[noteKey(currentBookIndex, currentChapter)] || { verse: "", notes: "", summary: "", tags: [] };
+
+      document.getElementById("keyVerse").value = entry.verse || "";
+      document.getElementById("notesArea").value = entry.notes || "";
+      document.getElementById("summaryArea").value = entry.summary || "";
+
+      const tagsContainer = document.getElementById("tagsContainer");
+      tagsContainer.innerHTML = "";
+      TAGS.forEach((tag) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `tag-btn ${(entry.tags || []).includes(tag.id) ? "active" : ""}`;
+        b.textContent = lang === "en" ? tag.en : tag.it;
+        b.onclick = () => {
+          b.classList.toggle("active");
+          saveCurrentNote();
+        };
+        tagsContainer.appendChild(b);
+      });
     }
-    if(onlyNotes && annotatedCount===0)return;
-    if(filterByActiveTag && activeTagFilter && chapNums.length===0)return;
-    if(q && !bookMatch && chapNums.length===0)return;
 
-    const b=document.createElement("div");
-    b.className="book"+(openBooks.has(n)?" open":"");
-    const nameSpan=document.createElement("span");
-    nameSpan.textContent=n;
-    const cntSpan=document.createElement("span");
-    cntSpan.className="book-count"+(annotatedCount===c?" done":"");
-    cntSpan.textContent=`${annotatedCount}/${c}`;
-    b.append(nameSpan,cntSpan);
+    function saveCurrentNote() {
+      const notes = loadNotes();
+      const activeTags = [...document.querySelectorAll(".tag-btn.active")].map((el, i) => TAGS[i]?.id).filter(Boolean);
+      const key = noteKey(currentBookIndex, currentChapter);
 
-    const w=document.createElement("div");
-    w.className="chaps";
-    chapNums.forEach(i=>{
-      const k=n+" "+i;
-      const e=state.entries[k];
-      const eDiv=document.createElement("div");
-      eDiv.className="chap"+(hasContent(e)?" has":"")+(cur===k?" sel":"");
-      eDiv.textContent=i;
-      eDiv.onclick=()=>pick(n,i);
-      w.appendChild(eDiv);
-    });
+      notes[key] = {
+        verse: document.getElementById("keyVerse").value.trim(),
+        notes: document.getElementById("notesArea").value,
+        summary: document.getElementById("summaryArea").value,
+        tags: activeTags,
+        updatedAt: new Date().toISOString()
+      };
 
-    b.onclick=()=>{
-      if(openBooks.has(n))openBooks.delete(n);
-      else openBooks.add(n);
-      build();
-    };
-    listEl.append(b,w);
-  });
-}
+      saveNotes(notes);
+      updateStreakAndDays();
+      renderStats();
+      renderBooks();
+      document.getElementById("statusNote").textContent = I18N[lang].saved;
+    }
 
-function formatTime(iso){
-  if(!iso)return"";
-  const d=new Date(iso);
-  if(Number.isNaN(d.getTime()))return"";
-  return "Ultimo salvataggio: "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-}
+    function buildMarkdown() {
+      const title = `${getBookName(currentBookIndex)} ${currentChapter}`;
+      const verse = document.getElementById("keyVerse").value.trim();
+      const notes = document.getElementById("notesArea").value.trim();
+      const summary = document.getElementById("summaryArea").value.trim();
+      return `# ${title}\n\n- **Key verse:** ${verse}\n\n## Notes\n${notes}\n\n## Summary\n${summary}\n`;
+    }
 
-function pick(n,i){
-  cur=n+" "+i;
-  const e=normalizeEntry(state.entries[cur]);
-  document.getElementById("title").textContent=cur;
-  V.value=e.v;
-  A.value=e.a;
-  M.value=e.m;
-  lastSaveEl.textContent=formatTime(e.updatedAt);
-  savedEl.textContent="";
-  renderTags();
-  build();
-}
+    function copyMarkdown() {
+      navigator.clipboard?.writeText(buildMarkdown());
+      document.getElementById("statusNote").textContent = I18N[lang].copied;
+    }
 
-function save(overrideEntry){
-  if(!cur)return;
-  const prev=normalizeEntry(state.entries[cur]);
-  const next=overrideEntry?normalizeEntry(overrideEntry):{
-    a:A.value,
-    m:M.value,
-    v:V.value,
-    tags:prev.tags,
-    updatedAt:new Date().toISOString()
-  };
-  next.updatedAt=new Date().toISOString();
-  const nonEmpty=hasContent(next);
-  if(!nonEmpty){
-    delete state.entries[cur];
-  }else{
-    state.entries[cur]=next;
-    recordStreakActivity();
-  }
-  persist();
-  lastSaveEl.textContent=formatTime(next.updatedAt);
-  savedEl.textContent="Salvato";
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{savedEl.textContent="";},1800);
-  updateProgress();
-}
+    function downloadMarkdown() {
+      const blob = new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${BOOKS[currentBookIndex][0].toLowerCase().replace(/\s+/g, "-")}-${currentChapter}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
 
-function toMarkdown(){
-  if(!cur)return "# Appunti Bibbia\n";
-  const e=normalizeEntry(state.entries[cur]);
-  const lines=[`# ${cur}`];
-  if(e.v)lines.push(`**Versetto chiave:** ${e.v}`);
-  if(e.tags.length)lines.push(`**Tag:** ${e.tags.join(", ")}`);
-  if(e.a)lines.push(`\n## I miei appunti\n${e.a}`);
-  if(e.m)lines.push(`\n## Morale / riassunto\n${e.m}`);
-  return lines.join("\n");
-}
+    function exportJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        notes: loadNotes(),
+        streak: loadStreak(),
+        studyDays: loadStudyDays()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bible-study-backup-${getLocalDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
 
-V.oninput=A.oninput=M.oninput=()=>save();
-searchEl.oninput=build;
+    function importJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const merge = confirm(lang === "en" ? "Merge with existing notes? (Cancel = Replace)" : "Unire con gli appunti esistenti? (Annulla = Sostituisci)");
+          const currentNotes = merge ? loadNotes() : {};
+          saveNotes({ ...currentNotes, ...(data.notes || {}) });
 
-document.getElementById("f-all").onclick=()=>{
-  onlyNotes=false;filterByActiveTag=false;
-  document.getElementById("f-all").classList.add("active");
-  document.getElementById("f-has").classList.remove("active");
-  document.getElementById("f-tag").classList.remove("active");
-  build();
-};
-document.getElementById("f-has").onclick=()=>{
-  onlyNotes=!onlyNotes;
-  document.getElementById("f-has").classList.toggle("active",onlyNotes);
-  document.getElementById("f-all").classList.remove("active");
-  build();
-};
-document.getElementById("f-tag").onclick=()=>{
-  if(!activeTagFilter)return toast("Seleziona prima un tag");
-  filterByActiveTag=!filterByActiveTag;
-  document.getElementById("f-tag").classList.toggle("active",filterByActiveTag);
-  document.getElementById("f-all").classList.remove("active");
-  build();
-};
-
-document.getElementById("btn-export").onclick=()=>{
-  const payload={
-    version:3,
-    exportedAt:new Date().toISOString(),
-    entries:state.entries,
-    customTags:state.customTags||[],
-    streak:normalizeStreak(state.streak)
-  };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=`appunti-bibbia-backup-${localDateKey()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast("Backup JSON esportato (con streak)");
-};
-
-document.getElementById("btn-import").onclick=()=>document.getElementById("file-import").click();
-document.getElementById("file-import").onchange=ev=>{
-  const file=ev.target.files&&ev.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const parsed=JSON.parse(String(reader.result||"{}"));
-      const incoming=parsed.entries||parsed;
-      if(!incoming||typeof incoming!=="object")return toast("File JSON non valido");
-      const merge=confirm("Vuoi UNIRE il backup ai tuoi appunti attuali?\nOK = Unisci | Annulla = Sostituisci tutto");
-      if(!merge)state={entries:{},customTags:[],streak:{current:0,best:0,lastDate:null}};
-      for(const[k,val]of Object.entries(incoming)){
-        const norm=normalizeEntry(val);
-        if(hasContent(norm))state.entries[k]=norm;
-      }
-      if(Array.isArray(parsed.customTags)){
-        state.customTags=[...new Set([...(state.customTags||[]),...parsed.customTags])];
-      }
-      if(parsed.streak && typeof parsed.streak==="object"){
-        const incStreak=normalizeStreak(parsed.streak);
-        if(!merge){
-          state.streak=incStreak;
-        }else{
-          const curStreak=normalizeStreak(state.streak);
-          const best=Math.max(curStreak.best,incStreak.best);
-          let chosen=curStreak;
-          if(incStreak.lastDate && (!curStreak.lastDate || diffDays(curStreak.lastDate,incStreak.lastDate)>0)){
-            chosen=incStreak;
-          }else if(incStreak.lastDate===curStreak.lastDate){
-            chosen={current:Math.max(curStreak.current,incStreak.current),best,lastDate:curStreak.lastDate};
+          if (Array.isArray(data.studyDays)) {
+            const mergedDays = merge ? [...loadStudyDays(), ...data.studyDays] : data.studyDays;
+            saveStudyDays(mergedDays);
           }
-          state.streak={...chosen,best:Math.max(best,chosen.current)};
+          if (data.streak) {
+            localStorage.setItem(STREAK_KEY, JSON.stringify(data.streak));
+          }
+          renderAll();
+          document.getElementById("statusNote").textContent = I18N[lang].imported;
+        } catch {
+          alert("Invalid JSON file.");
         }
-      }
-      persist();
-      if(cur){
-        const e=normalizeEntry(state.entries[cur]);
-        V.value=e.v;A.value=e.a;M.value=e.m;
-        lastSaveEl.textContent=formatTime(e.updatedAt);
-      }
-      renderTags();
-      build();
-      toast("Backup importato");
-    }catch{
-      toast("Errore durante la lettura del JSON");
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
-    ev.target.value="";
-  };
-  reader.readAsText(file);
-};
 
-document.getElementById("btn-copy-md").onclick=()=>{
-  if(!cur)return toast("Seleziona prima un capitolo");
-  navigator.clipboard?.writeText(toMarkdown()).then(()=>toast("Markdown copiato")).catch(()=>toast("Copia non riuscita"));
-};
+    function renderAll() {
+      renderStats();
+      renderBooks();
+      renderChapterEditor();
+    }
 
-document.getElementById("btn-dl-md").onclick=()=>{
-  if(!cur)return toast("Seleziona prima un capitolo");
-  const blob=new Blob([toMarkdown()],{type:"text/markdown;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=cur.toLowerCase().replace(/\s+/g,"-")+".md";
-  a.click();
-  URL.revokeObjectURL(url);
-  toast("File .md scaricato");
-};
+    document.getElementById("chapterSelect").addEventListener("change", (e) => {
+      currentChapter = Number(e.target.value);
+      renderChapterEditor();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderBooks);
 
-document.getElementById("btn-print").onclick=()=>{
-  if(!cur)return toast("Seleziona prima un capitolo");
-  window.print();
-};
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
 
-window.addEventListener("beforeinstallprompt",ev=>{
-  ev.preventDefault();
-  deferredInstallPrompt=ev;
-  installBtn.hidden=false;
-});
-
-installBtn.onclick=async()=>{
-  if(!deferredInstallPrompt)return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice.catch(()=>{});
-  deferredInstallPrompt=null;
-  installBtn.hidden=true;
-};
-
-window.addEventListener("appinstalled",()=>{
-  installBtn.hidden=true;
-  toast("App installata");
-});
-
-if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  });
-}
-
-checkStorage();
-renderTags();
-build();
-</script>
+    setLanguage(lang);
+  </script>
 </body>
 </html>
